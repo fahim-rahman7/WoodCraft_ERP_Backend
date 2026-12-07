@@ -11,7 +11,7 @@ export const createCategory = asyncHandler(async (req, res) => {
 });
 
 export const getAllCategories = asyncHandler(async (req, res) => {
-  const categories = updates = await categoryService.getAllCategoriesService(
+  const categories = await categoryService.getAllCategoriesService(
     req.organizationId,
     req.query
   );
