@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { sendInvitation, acceptInvitation } from '../../modules/invitation/invitation.controller.js';
+import { sendInvitation, getInvitationDetails, acceptInvitation } from '../../modules/invitation/invitation.controller.js';
 import { createInvitationSchema, acceptInvitationSchema } from '../../modules/invitation/invitation.validation.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import { protect } from '../../middlewares/auth.middleware.js';
@@ -18,6 +18,9 @@ router.post(
   validate(createInvitationSchema),
   sendInvitation
 );
+
+// Public route to check invitation info & whether user already has an account
+router.get('/:token/info', getInvitationDetails);
 
 // Route to accept an invitation (Public endpoint using secure token)
 router.post(

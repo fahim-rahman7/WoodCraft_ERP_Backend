@@ -9,6 +9,12 @@ export const sendInvitation = asyncHandler(async (req, res) => {
   new ApiResponse(201, 'Invitation sent successfully', { invitation }).send(res);
 });
 
+export const getInvitationDetails = asyncHandler(async (req, res) => {
+  const { token } = req.params;
+  const info = await invitationService.getInvitationInfo(token);
+  new ApiResponse(200, 'Invitation details fetched successfully', info).send(res);
+});
+
 export const acceptInvitation = asyncHandler(async (req, res) => {
   const { token } = req.params;
   const result = await invitationService.acceptInvitation(token, req.body, req.user || null);

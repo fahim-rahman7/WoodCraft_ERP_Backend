@@ -146,3 +146,27 @@ export const acceptInvitation = async (token, { name, password }, loggedInUser =
     session.endSession();
   }
 };
+
+export const getInvitationInfo = async (token) => {
+  const invitation = await Invitation.findOne({ token, status: 'PENDING' })
+    .populate('organizationId', 'name')
+    .lean();
+
+  if (!invitation) {
+    throw new AppError('Invalid or already used invitation token', 400);
+  }
+
+  if (invitation.expiresAt < new Date()) {
+    await Invitation.findByIdAndUpdate(invitation._id, { status: 'EXPIRED' });
+    throw new AppError('Invitation has expired', 400);
+  }
+
+  const existingUser = await User.findOne({ email: invitation.email }).select('_id').lean();
+
+  return {
+    email: invitation.email,
+    organizationName: invitation.organizationId?.name || 'Workspace',
+    role: invitation.role,
+    userExists: Boolean(existingUser),
+  };
+};
